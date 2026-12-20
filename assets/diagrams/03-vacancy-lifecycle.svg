@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1180" viewBox="0 0 1600 1180" role="img" aria-labelledby="title desc">
+  <title id="title">Ziflet — Vacancy lifecycle</title>
+  <desc id="desc">A vacancy lifecycle diagram showing new empty beds available now by default, a resident check-in that makes the bed occupied, two owner choices for recording a departure notice or publishing an upcoming vacancy, advertisement cancellation, and owner-recorded checkout that returns the bed to available now. Dates passing never automatically close an active stay.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #172b3a; }
+      .eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 2.4px; fill: #627584; }
+      .main-title { font-size: 42px; font-weight: 750; letter-spacing: -1.1px; }
+      .subtitle { font-size: 19px; fill: #5f7180; }
+      .section { font-size: 16px; font-weight: 750; letter-spacing: 1.25px; fill: #627584; }
+      .card-title { font-size: 22px; font-weight: 740; }
+      .card-sub { font-size: 16px; fill: #5e7180; }
+      .small { font-size: 15px; fill: #536979; }
+      .tiny { font-size: 13px; fill: #687b89; }
+      .tag { font-size: 13px; font-weight: 750; letter-spacing: 1px; }
+      .arrow-label { font-size: 14px; font-weight: 680; fill: #536979; }
+      .white { fill: #ffffff; }
+      .muted-white { fill: #dce8ed; }
+      .stroke { stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#173247" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3f718c"/></marker>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#287f78"/></marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ad7a35"/></marker>
+    <marker id="arrow-grey" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#728491"/></marker>
+  </defs>
+
+  <rect width="1600" height="1180" fill="#f5f8fa"/>
+  <circle cx="1470" cy="74" r="190" fill="#eaf1f4" opacity="0.72"/>
+  <circle cx="90" cy="1120" r="210" fill="#eaf1f4" opacity="0.48"/>
+
+  <text x="88" y="72" class="eyebrow">PRODUCT DOMAIN · OCCUPANCY AND AVAILABILITY</text>
+  <text x="88" y="130" class="main-title">Vacancy is a lifecycle, not a date</text>
+  <text x="90" y="169" class="subtitle">Physical occupancy remains authoritative. Departure and advertised dates describe different business facts.</text>
+  <text x="90" y="216" class="section">1 · DEFAULT INVENTORY AND OCCUPANCY</text>
+
+  <!-- New bed -->
+  <g filter="url(#shadow)"><rect x="90" y="242" width="430" height="198" rx="20" fill="#e8f3f0" stroke="#a9cec5" stroke-width="1.5"/></g>
+  <rect x="90" y="242" width="9" height="198" rx="4" fill="#287f78"/>
+  <rect x="120" y="265" width="150" height="27" rx="13.5" fill="#d2e9e2"/>
+  <text x="195" y="284" text-anchor="middle" class="tag" style="fill:#286e67">NEW INVENTORY</text>
+  <text x="120" y="330" class="card-title">New bed added</text>
+  <text x="120" y="360" class="card-sub">Created in an active room</text>
+  <rect x="120" y="382" width="178" height="38" rx="10" fill="#287f78"/>
+  <text x="209" y="407" text-anchor="middle" class="tag white">AVAILABLE NOW</text>
+  <text x="318" y="396" class="small">No active stay</text>
+  <text x="318" y="417" class="tiny">available_from_on = today</text>
+
+  <!-- Fill arrow -->
+  <path d="M520 341 H625" fill="none" stroke="#3f718c" stroke-width="3.5" class="stroke" marker-end="url(#arrow-blue)"/>
+  <text x="572" y="319" text-anchor="middle" class="arrow-label">Owner fills</text>
+
+  <!-- Occupied -->
+  <g filter="url(#shadow)"><rect x="640" y="242" width="455" height="198" rx="20" fill="#edf2f5" stroke="#cbd8df" stroke-width="1.5"/></g>
+  <rect x="640" y="242" width="9" height="198" rx="4" fill="#667b89"/>
+  <rect x="670" y="265" width="150" height="27" rx="13.5" fill="#e0e8ec"/>
+  <text x="745" y="284" text-anchor="middle" class="tag" style="fill:#536979">OWNER ACTION</text>
+  <text x="670" y="330" class="card-title">Resident checks in</text>
+  <text x="670" y="360" class="card-sub">An active bed_stays record is created</text>
+  <rect x="670" y="382" width="140" height="38" rx="10" fill="#667b89"/>
+  <text x="740" y="407" text-anchor="middle" class="tag white">OCCUPIED</text>
+  <text x="830" y="396" class="small">Advertisement cleared</text>
+  <text x="830" y="417" class="tiny">available_from_on = NULL</text>
+
+  <!-- Date-passing note -->
+  <g filter="url(#shadow)"><rect x="1130" y="242" width="380" height="198" rx="18" fill="#ffffff" stroke="#e3d4b9" stroke-width="1.4"/></g>
+  <rect x="1130" y="242" width="7" height="198" rx="3" fill="#ad7a35"/>
+  <text x="1158" y="278" class="tag" style="fill:#8d632c">WHEN A DATE PASSES</text>
+  <text x="1158" y="312" class="card-title" style="font-size:20px">No automatic checkout</text>
+  <text x="1158" y="345" class="small">Confirmed departure passes:</text>
+  <text x="1158" y="367" class="tiny">Active stay remains; Owner sees due/overdue attention.</text>
+  <text x="1158" y="395" class="small">Advertised date passes without checkout:</text>
+  <text x="1158" y="417" class="tiny">Still occupied; no longer qualifies as upcoming.</text>
+
+  <!-- Branch -->
+  <path d="M867 440 V495 H415 V545 M867 495 H1185 V545" fill="none" stroke="#728491" stroke-width="2.8" class="stroke"/>
+  <circle cx="867" cy="495" r="5" fill="#728491"/>
+  <path d="M415 515 V545" fill="none" stroke="#728491" stroke-width="2.8" class="stroke" marker-end="url(#arrow-grey)"/>
+  <path d="M1185 515 V545" fill="none" stroke="#ad7a35" stroke-width="2.8" class="stroke" marker-end="url(#arrow-amber)"/>
+  <text x="270" y="527" text-anchor="middle" class="tiny">Record notice only</text>
+  <text x="1350" y="527" text-anchor="middle" class="tiny">Publish future availability</text>
+  <text x="90" y="579" class="section">2 · TWO DIFFERENT OWNER DECISIONS</text>
+
+  <!-- Notice only -->
+  <g filter="url(#shadow)"><rect x="90" y="604" width="650" height="255" rx="20" fill="#f0f3f5" stroke="#cbd8df" stroke-width="1.5"/></g>
+  <rect x="90" y="604" width="9" height="255" rx="4" fill="#667b89"/>
+  <rect x="120" y="628" width="178" height="27" rx="13.5" fill="#e0e8ec"/>
+  <text x="209" y="647" text-anchor="middle" class="tag" style="fill:#536979">NOTICE ONLY</text>
+  <text x="120" y="693" class="card-title">Occupied · not advertised</text>
+  <text x="120" y="724" class="card-sub">A departure is recorded, but no public vacancy is published.</text>
+  <rect x="120" y="752" width="270" height="62" rx="11" fill="#ffffff" stroke="#d5dfe4"/>
+  <text x="140" y="777" class="small">confirmed_vacate_on</text>
+  <text x="140" y="800" class="tiny">Departure date recorded</text>
+  <rect x="407" y="752" width="303" height="62" rx="11" fill="#ffffff" stroke="#d5dfe4"/>
+  <text x="427" y="777" class="small">available_from_on = NULL</text>
+  <text x="427" y="800" class="tiny">No qualifying upcoming ad</text>
+  <text x="120" y="839" class="tag" style="fill:#536979">ACTIVE STAY REMAINS · PHYSICALLY OCCUPIED</text>
+
+  <!-- Upcoming ad -->
+  <g filter="url(#shadow)"><rect x="860" y="604" width="650" height="255" rx="20" fill="#fbf3e5" stroke="#e6cfaa" stroke-width="1.5"/></g>
+  <rect x="860" y="604" width="9" height="255" rx="4" fill="#ad7a35"/>
+  <rect x="890" y="628" width="208" height="27" rx="13.5" fill="#f2e4cb"/>
+  <text x="994" y="647" text-anchor="middle" class="tag" style="fill:#8d632c">UPCOMING AD</text>
+  <text x="890" y="693" class="card-title">Occupied · upcoming</text>
+  <text x="890" y="724" class="card-sub">The owner publishes a future availability date for an active stay.</text>
+  <rect x="890" y="752" width="270" height="62" rx="11" fill="#ffffff" stroke="#ead8b8"/>
+  <text x="910" y="777" class="small">confirmed_vacate_on</text>
+  <text x="910" y="800" class="tiny">Must be ≤ advertised date</text>
+  <rect x="1177" y="752" width="303" height="62" rx="11" fill="#ffffff" stroke="#ead8b8"/>
+  <text x="1197" y="777" class="small">available_from_on</text>
+  <text x="1197" y="800" class="tiny">Future date, later than today</text>
+  <text x="890" y="839" class="tag" style="fill:#8d632c">STILL OCCUPIED · VISITOR CLASSIFIES AS UPCOMING</text>
+  <text x="890" y="879" class="tiny" style="fill:#8d632c">Cancel ad → clears available_from_on; active stay and confirmed notice remain.</text>
+
+  <!-- Checkout transition arrows -->
+  <path d="M415 859 V925" fill="none" stroke="#287f78" stroke-width="3" class="stroke" marker-end="url(#arrow-teal)"/>
+  <path d="M1185 899 V925" fill="none" stroke="#287f78" stroke-width="3" class="stroke" marker-end="url(#arrow-teal)"/>
+  <text x="800" y="921" text-anchor="middle" class="arrow-label" style="fill:#287f78">From either occupied state: owner records checkout</text>
+
+  <!-- Checkout result panel -->
+  <g filter="url(#shadow)"><rect x="90" y="950" width="1420" height="170" rx="20" fill="#ffffff" stroke="#cddfd9" stroke-width="1.5"/></g>
+  <rect x="90" y="950" width="9" height="170" rx="4" fill="#287f78"/>
+  <text x="125" y="991" class="tag" style="fill:#287f78">3 · ACTUAL CHECKOUT RECORDED</text>
+  <text x="125" y="1033" class="card-title">The active stay closes. The bed becomes available now.</text>
+  <text x="125" y="1066" class="small">checked_out_on is recorded · available_from_on = property-local today</text>
+  <text x="125" y="1093" class="tiny">The date transition is caused by an Owner checkout operation, not by the calendar reaching a departure date.</text>
+  <rect x="1190" y="990" width="270" height="80" rx="14" fill="#287f78"/>
+  <text x="1325" y="1022" text-anchor="middle" class="tag muted-white">NEW STATE</text>
+  <text x="1325" y="1050" text-anchor="middle" class="card-title white" style="font-size:21px">AVAILABLE NOW</text>
+
+  <text x="90" y="1160" class="tiny">Simplified lifecycle · Property-local dates · Public upcoming requires an active stay, a future advertised date and confirmed departure ≤ advertised date.</text>
+</svg>

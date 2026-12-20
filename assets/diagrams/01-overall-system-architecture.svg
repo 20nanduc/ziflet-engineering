@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Ziflet — Overall System Architecture</title>
+  <desc id="desc">Three user-facing applications connect to two production Cloudflare Workers. The public Visitor application runs through Next.js and OpenNext and reads public data directly from a shared Cloudflare D1 database. The Owner and Super Admin applications use a private Hono Worker, with Owner session authentication and Cloudflare Access protecting Super Admin access. Shared domain, contracts, core and database packages are build-time dependencies.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #172b3a; }
+      .eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 2.4px; fill: #627584; }
+      .main-title { font-size: 42px; font-weight: 750; letter-spacing: -1.1px; }
+      .subtitle { font-size: 19px; fill: #5f7180; }
+      .lane-title { font-size: 17px; font-weight: 750; letter-spacing: 1.5px; }
+      .card-title { font-size: 23px; font-weight: 730; }
+      .card-sub { font-size: 17px; fill: #5e7180; }
+      .small { font-size: 15px; fill: #536979; }
+      .tiny { font-size: 13px; fill: #687b89; }
+      .tag { font-size: 13px; font-weight: 750; letter-spacing: 1px; }
+      .white { fill: #ffffff; }
+      .muted-white { fill: #dce8ed; }
+      .arrow-label { font-size: 14px; font-weight: 650; fill: #536979; }
+      .stroke { stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#173247" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#3f718c"/>
+    </marker>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#287f78"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ad7a35"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="1040" fill="#f5f8fa"/>
+  <circle cx="1450" cy="78" r="190" fill="#eaf1f4" opacity="0.72"/>
+  <circle cx="90" cy="990" r="210" fill="#eaf1f4" opacity="0.5"/>
+
+  <text x="92" y="76" class="eyebrow">ENGINEERING CASE STUDY · SYSTEM DESIGN</text>
+  <text x="92" y="132" class="main-title">Ziflet system architecture</text>
+  <text x="94" y="169" class="subtitle">Three application interfaces · two production Workers · one shared relational database</text>
+
+  <!-- Application lane -->
+  <rect x="72" y="210" width="1456" height="238" rx="24" fill="#ffffff" stroke="#dce5ea" stroke-width="1.5"/>
+  <text x="104" y="247" class="lane-title" fill="#627584">USER-FACING APPLICATIONS</text>
+
+  <!-- Visitor app -->
+  <g filter="url(#shadow)">
+    <rect x="104" y="274" width="420" height="142" rx="18" fill="#edf5f8" stroke="#b8d0dc" stroke-width="1.5"/>
+  </g>
+  <rect x="104" y="274" width="9" height="142" rx="4" fill="#3f718c"/>
+  <rect x="132" y="296" width="112" height="26" rx="13" fill="#d9e9f0"/>
+  <text x="188" y="314" text-anchor="middle" class="tag" fill="#315f77">PUBLIC</text>
+  <text x="132" y="357" class="card-title">Visitor</text>
+  <text x="132" y="385" class="card-sub">Next.js · OpenNext</text>
+  <text x="132" y="405" class="tiny">Anonymous discovery experience</text>
+
+  <!-- Owner app -->
+  <g filter="url(#shadow)">
+    <rect x="590" y="274" width="420" height="142" rx="18" fill="#edf6f3" stroke="#b9d9d0" stroke-width="1.5"/>
+  </g>
+  <rect x="590" y="274" width="9" height="142" rx="4" fill="#287f78"/>
+  <rect x="618" y="296" width="112" height="26" rx="13" fill="#dcefe9"/>
+  <text x="674" y="314" text-anchor="middle" class="tag" fill="#286e67">PRIVATE</text>
+  <text x="618" y="357" class="card-title">Owner</text>
+  <text x="618" y="385" class="card-sub">React · Vite PWA</text>
+  <text x="618" y="405" class="tiny">Inventory and vacancy operations</text>
+
+  <!-- Admin app -->
+  <g filter="url(#shadow)">
+    <rect x="1076" y="274" width="420" height="142" rx="18" fill="#fbf4e9" stroke="#e5d2b2" stroke-width="1.5"/>
+  </g>
+  <rect x="1076" y="274" width="9" height="142" rx="4" fill="#ad7a35"/>
+  <rect x="1104" y="296" width="112" height="26" rx="13" fill="#f5e9d5"/>
+  <text x="1160" y="314" text-anchor="middle" class="tag" fill="#8d632c">RESTRICTED</text>
+  <text x="1104" y="357" class="card-title">Super Admin</text>
+  <text x="1104" y="385" class="card-sub">React · Vite</text>
+  <text x="1104" y="405" class="tiny">Platform and configuration operations</text>
+
+  <!-- App to worker connectors -->
+  <path d="M314 416 V490 H420 V552" fill="none" stroke="#3f718c" stroke-width="3.5" class="stroke" marker-end="url(#arrow-blue)"/>
+  <text x="330" y="478" class="arrow-label">Public server-side execution</text>
+
+  <path d="M800 416 V490 H1110 V552" fill="none" stroke="#287f78" stroke-width="3.5" class="stroke" marker-end="url(#arrow-teal)"/>
+  <text x="818" y="478" class="arrow-label">Authenticated Owner API</text>
+
+  <path d="M1286 416 V490 H1210 V552" fill="none" stroke="#ad7a35" stroke-width="3.5" class="stroke" marker-end="url(#arrow-amber)"/>
+  <rect x="1300" y="458" width="164" height="28" rx="14" fill="#fbf1df" stroke="#ead6b5"/>
+  <text x="1382" y="477" text-anchor="middle" class="tag" fill="#8d632c">CLOUDFLARE ACCESS</text>
+
+  <!-- Worker lane -->
+  <rect x="72" y="520" width="1456" height="248" rx="24" fill="#ffffff" stroke="#dce5ea" stroke-width="1.5"/>
+  <text x="104" y="558" class="lane-title">PRODUCTION EXECUTION · 2 WORKERS</text>
+
+  <!-- Public worker -->
+  <g filter="url(#shadow)">
+    <rect x="104" y="585" width="630" height="142" rx="18" fill="#315f77"/>
+  </g>
+  <text x="136" y="619" class="tag muted-white">WORKER 01 · PUBLIC</text>
+  <text x="136" y="660" class="card-title white">Visitor Worker</text>
+  <text x="136" y="688" class="card-sub muted-white">Next.js / OpenNext · Public read path</text>
+  <text x="136" y="710" class="tiny muted-white">Server-side read logic executes here; no private Owner API hop.</text>
+
+  <!-- Private worker -->
+  <g filter="url(#shadow)">
+    <rect x="866" y="585" width="630" height="142" rx="18" fill="#286e67"/>
+  </g>
+  <text x="898" y="619" class="tag muted-white">WORKER 02 · PRIVATE</text>
+  <text x="898" y="660" class="card-title white">Private Hono Worker</text>
+  <text x="898" y="688" class="card-sub muted-white">Owner APIs · Super Admin APIs</text>
+  <text x="898" y="710" class="tiny muted-white">Owner session checks · Admin Access boundary · mutation handling</text>
+
+  <!-- D1 connectors -->
+  <path d="M420 727 V800 H690 V846" fill="none" stroke="#3f718c" stroke-width="3.5" class="stroke" marker-end="url(#arrow-blue)"/>
+  <path d="M1180 727 V800 H910 V846" fill="none" stroke="#287f78" stroke-width="3.5" class="stroke" marker-end="url(#arrow-teal)"/>
+  <text x="452" y="789" class="arrow-label">Public reads</text>
+  <text x="1040" y="789" class="arrow-label">Private reads and writes</text>
+
+  <!-- Database -->
+  <g filter="url(#shadow)">
+    <rect x="520" y="846" width="560" height="108" rx="18" fill="#172f40"/>
+  </g>
+  <ellipse cx="800" cy="866" rx="238" ry="15" fill="#315367" opacity="0.75"/>
+  <text x="800" y="900" text-anchor="middle" class="card-title white">Cloudflare D1</text>
+  <text x="800" y="929" text-anchor="middle" class="card-sub muted-white">One shared relational database</text>
+
+  <!-- Shared packages foundation -->
+  <rect x="72" y="978" width="1456" height="44" rx="13" fill="#e8eef2" stroke="#d4dfe5"/>
+  <text x="98" y="1006" class="tag" fill="#536979">SHARED BUILD-TIME PACKAGES</text>
+  <text x="500" y="1006" class="small">Domain</text>
+  <circle cx="574" cy="1001" r="3" fill="#91a3ae"/>
+  <text x="598" y="1006" class="small">Contracts</text>
+  <circle cx="690" cy="1001" r="3" fill="#91a3ae"/>
+  <text x="714" y="1006" class="small">Core</text>
+  <circle cx="774" cy="1001" r="3" fill="#91a3ae"/>
+  <text x="798" y="1006" class="small">Database access</text>
+  <text x="1494" y="1006" text-anchor="end" class="tiny">Code dependencies, not additional runtime services</text>
+</svg>

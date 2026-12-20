@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E4D64">
+  <meta name="description" content="The engineering decisions behind Ziflet: bed-level inventory, vacancy-aware PG discovery, reliable offline owner operations and cost-conscious architecture.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What If PG Discovery Started With Vacancy, Not Listings? — Ziflet">
+  <meta property="og:description" content="A product and engineering case study about inventory accuracy, vacancy-aware discovery and reliable owner operations.">
+  <meta property="og:image" content="https://20nanduc.github.io/ziflet-engineering/assets/og/ziflet-engineering-cover.png">
+  <meta property="og:url" content="https://20nanduc.github.io/ziflet-engineering/">
+  <link rel="canonical" href="https://20nanduc.github.io/ziflet-engineering/">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>What If PG Discovery Started With Vacancy, Not Listings? — Ziflet</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="styles.css" as="style">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Ziflet case study home">
+        <img class="brand-logo" src="assets/ziflet-logo-teal.svg" alt="Ziflet" width="93" height="22">
+        <span class="brand-context">ENGINEERING CASE STUDY</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#problem">Problem</a>
+        <a href="#engineering">Engineering</a>
+        <a href="#evidence">Evidence</a>
+        <a class="nav-cta" href="https://ziflet.com" target="_blank" rel="noopener noreferrer">Live product <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#problem">Problem</a>
+      <a href="#engineering">Engineering</a>
+      <a href="#evidence">Evidence</a>
+      <a href="https://ziflet.com" target="_blank" rel="noopener noreferrer">Live product ↗</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-grid page-width">
+        <div class="hero-copy">
+          <p class="eyebrow light"><span class="eyebrow-dot"></span> PRODUCT THINKING × SYSTEM DESIGN</p>
+          <h1>What if PG discovery started with <em>vacancy</em>, not listings?</h1>
+          <p class="hero-subtitle">The engineering decisions behind Ziflet — connecting owner-maintained bed inventory with vacancy-aware accommodation discovery.</p>
+          <div class="hero-actions">
+            <a class="button button-light" href="#engineering">Explore the engineering <span aria-hidden="true">↓</span></a>
+            <a class="text-link light-link" href="https://ziflet.com" target="_blank" rel="noopener noreferrer">Explore live product <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="hero-note">An early-stage live MVP · Built around a real accommodation operations problem</p>
+        </div>
+        <div class="hero-art" aria-label="Illustration of individual bed inventory states">
+          <div class="art-label">THE SMALLEST UNIT OF VACANCY</div>
+          <div class="bed-grid">
+            <div class="bed-tile occupied"><span class="bed-head"></span><b>B1</b><small>Occupied</small></div>
+            <div class="bed-tile occupied"><span class="bed-head"></span><b>B2</b><small>Occupied</small></div>
+            <div class="bed-tile upcoming"><span class="bed-head"></span><b>B3</b><small>Upcoming</small></div>
+            <div class="bed-tile available"><span class="bed-head"></span><b>B4</b><small>Available now</small></div>
+          </div>
+          <div class="art-caption"><span class="caption-line"></span> One room. Four independent bed states.</div>
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+        </div>
+      </div>
+      <div class="hero-bottom page-width">
+        <span>PRODUCT HYPOTHESIS</span>
+        <strong>Vacancy management first. Accommodation discovery second.</strong>
+      </div>
+    </section>
+
+    <section class="quick-facts page-width" aria-label="Project at a glance">
+      <div class="fact"><strong>3</strong><span>application interfaces</span></div>
+      <div class="fact"><strong>2</strong><span>production Workers</span></div>
+      <div class="fact"><strong>1</strong><span>shared D1 database</span></div>
+      <div class="fact"><strong>104</strong><span>tests passed across 3 runs</span></div>
+      <p class="facts-note">Test counts are from separate local suite executions; they are not production load-test results.</p>
+    </section>
+
+    <section class="section problem-section" id="problem">
+      <div class="page-width">
+        <div class="section-heading">
+          <p class="eyebrow"><span>01</span> THE PRODUCT QUESTION</p>
+          <h2>A PG is a property.<br><em>A vacancy is a moment in time.</em></h2>
+          <p class="section-intro">The idea began with a conversation with a PG owner. An empty bed is physical capacity that could be earning rent, but its value depends on how long it remains unoccupied and how accurately its availability reaches the right visitor.</p>
+        </div>
+        <div class="problem-grid">
+          <article class="problem-card">
+            <span class="card-index">THE OBSERVATION</span>
+            <h3>Vacancy is operational, not just promotional.</h3>
+            <p>A listing communicates that a PG exists. An owner also needs to know which beds are occupied, which are available now, and which have a confirmed upcoming departure.</p>
+          </article>
+          <article class="problem-card accent-card">
+            <span class="card-index">THE ECONOMIC LENS</span>
+            <div class="equation">Vacant bed-days <span>×</span> daily bed rent</div>
+            <p>An illustrative way to reason about potential gross rental opportunity — not a measured loss or a claim about any specific owner.</p>
+          </article>
+          <article class="problem-card">
+            <span class="card-index">THE HYPOTHESIS</span>
+            <h3>Make the owner's source of truth drive discovery.</h3>
+            <p>Could a focused workflow for physical inventory and vacancy communication be useful without starting with bookings, payments or a full property ERP?</p>
+          </article>
+        </div>
+        <div class="market-note">
+          <div class="market-mark" aria-hidden="true">↗</div>
+          <div><strong>The market research changed the claim.</strong><p>Bed-level inventory and vacancy management already exist in competing products. Ziflet does not claim to have invented them. The hypothesis is about a focused combination of owner workflow, operational inventory and vacancy-led discovery.</p><a href="#market-sources" class="inline-link">See market references <span aria-hidden="true">↓</span></a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section inventory-section">
+      <div class="page-width">
+        <div class="split-heading">
+          <div>
+            <p class="eyebrow"><span>02</span> DOMAIN MODEL</p>
+            <h2>Model the physical unit.<br><em>Summarise above it.</em></h2>
+          </div>
+          <p class="section-intro">A PG-level count cannot explain which bed is occupied or advertised. The bed is the smallest meaningful unit of physical inventory; room and PG summaries are derived from it.</p>
+        </div>
+        <figure class="diagram-card">
+          <img src="assets/diagrams/02-bed-level-inventory-hierarchy.svg" alt="Ziflet inventory hierarchy from PG to floor to room to individual beds, with bed-level occupancy and availability states" loading="lazy">
+          <figcaption><span>FIG. 01</span> The PG is the discovery unit. The bed is the physical inventory unit.</figcaption>
+        </figure>
+        <div class="lifecycle-block">
+          <div class="lifecycle-copy">
+            <p class="eyebrow"><span>DOMAIN RULE</span></p>
+            <h3>Notice is not checkout.<br>Advertisement is not vacancy.</h3>
+            <p>Ziflet keeps three concepts separate: the active stay, the confirmed departure date and the advertised availability date. An elapsed date never silently closes an active stay.</p>
+            <ul class="check-list">
+              <li>New empty beds are normally initialised as available now.</li>
+              <li>An occupied bed can have a departure notice without being advertised.</li>
+              <li>An upcoming advertised bed remains occupied until checkout is recorded.</li>
+              <li>Checkout closes the stay and makes the bed available from the current property-local date.</li>
+            </ul>
+          </div>
+          <figure class="diagram-card lifecycle-diagram">
+            <img src="assets/diagrams/03-vacancy-lifecycle.svg" alt="Vacancy lifecycle showing new available inventory, occupancy, confirmed departure, upcoming advertisement, cancellation and actual checkout" loading="lazy">
+            <figcaption><span>FIG. 02</span> Physical occupancy and advertised availability have different meanings.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section engineering-section" id="engineering">
+      <div class="page-width">
+        <div class="section-heading narrow-heading">
+          <p class="eyebrow"><span>03</span> TWO ENGINEERING PROBLEMS</p>
+          <h2>Two workloads.<br><em>Two different correctness challenges.</em></h2>
+          <p class="section-intro">Visitor discovery is read-heavy. Owner operations are write-sensitive. The architecture optimises each path for the work it actually performs.</p>
+        </div>
+
+        <div class="engineering-block visitor-block">
+          <div class="engineering-label"><span class="number-pill">A</span><span>READ-HEAVY · VISITOR</span></div>
+          <div class="engineering-title-row"><h3>Rank relevant availability before choosing the page.</h3><p>Optimise the complete read path, not just an individual SQL query.</p></div>
+          <div class="visitor-steps">
+            <div class="step-card"><span>01</span><b>Validate</b><small>Location, category, limit, signed cursor and property-local date.</small></div>
+            <div class="step-card"><span>02</span><b>Rank</b><small>Four location/category families × three availability tiers = 12 fixed SQL variants.</small></div>
+            <div class="step-card"><span>03</span><b>Select</b><small>Take the requested page plus one lookahead record.</small></div>
+            <div class="step-card"><span>04</span><b>Hydrate</b><small>One prepared statement, at most 31 selected PGs including lookahead.</small></div>
+            <div class="step-card"><span>05</span><b>Recheck</b><small>Compare IDs, revisions, tiers and dates; retry once if inconsistent.</small></div>
+          </div>
+          <figure class="diagram-card full-diagram">
+            <img src="assets/diagrams/04-visitor-read-path.svg" alt="Visitor read path showing validation, three availability ranking tiers, bounded selection and hydration, consistency checks and one retry" loading="lazy">
+            <figcaption><span>FIG. 03</span> Vacancy ranking precedes pagination; hydration and consistency checks are bounded.</figcaption>
+          </figure>
+          <div class="engineering-detail-grid">
+            <article><h4>Availability order</h4><p><strong>Available now → Upcoming → No qualifying advertised availability.</strong> The final tier does not prove every physical bed is occupied.</p></article>
+            <article><h4>Controlled reads</h4><p>Listings default to 20 and cap at 30. PG detail rooms default to 15 and cap at 30. The selected-ID hydration input is capped at 31.</p></article>
+            <article><h4>Freshness and privacy</h4><p>Mutable public inventory uses <code>no-store</code>. Public DTOs exclude resident, stay and private account information.</p></article>
+            <article><h4>Trade-off</h4><p>Selected page size is bounded, but aggregation work still depends on the rooms and beds in the selected PGs. Query-plan use and production latency are not measured.</p></article>
+          </div>
+        </div>
+
+        <div class="engineering-block owner-block">
+          <div class="engineering-label"><span class="number-pill">B</span><span>WRITE-SENSITIVE · OWNER</span></div>
+          <div class="engineering-title-row"><h3>Preserve the identity of every logical mutation.</h3><p>Offline support is a consistency problem, not merely a retry loop.</p></div>
+          <figure class="diagram-card full-diagram owner-flow-diagram">
+            <img src="assets/diagrams/05-owner-offline-mutation-lifecycle.svg" alt="Owner offline mutation lifecycle showing IndexedDB queue, ordered dependencies, frozen request, server receipt, atomic write, acknowledgement and retry" loading="lazy">
+            <figcaption><span>FIG. 04</span> Local durability and server idempotency work together to make replay safe.</figcaption>
+          </figure>
+          <div class="owner-principles">
+            <div class="owner-principle"><span class="principle-icon">01</span><div><b>Persist locally</b><p>IndexedDB stores account- and PG-scoped pending mutations. Queue limit: 1,000 per account and PG.</p></div></div>
+            <div class="owner-principle"><span class="principle-icon">02</span><div><b>Preserve order</b><p>Predecessor dependencies stop later mutations from advancing before earlier ones are acknowledged.</p></div></div>
+            <div class="owner-principle"><span class="principle-icon">03</span><div><b>Freeze before sending</b><p>The request body, mutation ID and expected revision remain stable across retries.</p></div></div>
+            <div class="owner-principle"><span class="principle-icon">04</span><div><b>Protect the server effect</b><p>Receipts are keyed by Owner account, PG and mutation ID. Same request returns the stored response; changed payload is rejected.</p></div></div>
+            <div class="owner-principle"><span class="principle-icon">05</span><div><b>Commit atomically</b><p>The receipt, business operations and audit event are written in one D1 batch.</p></div></div>
+            <div class="owner-principle"><span class="principle-icon">06</span><div><b>Validate the acknowledgement</b><p>Mutation ID, PG ID and expected revision + 1 must match before queue acknowledgement.</p></div></div>
+          </div>
+          <div class="retry-strip"><div><span class="retry-label">BOUNDED RETRY SCHEDULE</span><strong>2s <i>→</i> 5s <i>→</i> 15s <i>→</i> 30s <small>then 30s while eligible</small></strong></div><p>Foreground, reconnect and manual triggers. No promise of continuous sync while the app is closed.</p></div>
+          <p class="caveat-line"><strong>Evidence boundary:</strong> the client test simulates transport failure and frozen replay. The server integration test covers concurrent duplicate requests. A full production post-commit response-loss browser scenario and comprehensive multi-tab lifecycle validation are not established.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section architecture-section">
+      <div class="page-width">
+        <div class="split-heading">
+          <div><p class="eyebrow"><span>04</span> SYSTEM ARCHITECTURE</p><h2>Small infrastructure.<br><em>Explicit boundaries.</em></h2></div>
+          <p class="section-intro">Three application interfaces run through two production Workers and share one D1 database. The modular monolith keeps related domain behaviour close without prematurely splitting it into microservices.</p>
+        </div>
+        <figure class="diagram-card">
+          <img src="assets/diagrams/01-overall-system-architecture.svg" alt="Overall Ziflet system architecture: Visitor, Owner and Super Admin interfaces, public and private Workers, one shared D1 database and shared build-time packages" loading="lazy">
+          <figcaption><span>FIG. 05</span> Three interfaces · Two production Workers · One shared relational database.</figcaption>
+        </figure>
+        <div class="architecture-decisions">
+          <article><span class="mini-kicker">WHY NOT MICROSERVICES?</span><h3>Related domain, shared consistency.</h3><p>Inventory, occupancy and vacancy transitions share a domain model. Splitting them prematurely would add network, deployment and distributed-consistency costs without a demonstrated need.</p></article>
+          <article><span class="mini-kicker">WHY ONE D1?</span><h3>One operational source of truth.</h3><p>Public and private read/write paths use different access boundaries over the shared inventory model. The trade-off is shared database capacity and possible contention.</p></article>
+          <article><span class="mini-kicker">SECURITY BOUNDARIES</span><h3>Public is not private with a different UI.</h3><p>Visitor access is anonymous and read-only. Owner mutations require an authenticated session and PG ownership checks. Super Admin access is protected through Cloudflare Access.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section product-section">
+      <div class="page-width">
+        <div class="section-heading narrow-heading">
+          <p class="eyebrow"><span>05</span> THE PRODUCT IN USE</p>
+          <h2>One inventory.<br><em>Two experiences.</em></h2>
+          <p class="section-intro">These are genuine mobile screenshots from the Owner and Visitor applications. Property-identifying text has been blurred for this public case study; the underlying interfaces are otherwise retained.</p>
+        </div>
+        <div class="product-gallery">
+          <figure class="product-shot owner-shot">
+            <div class="shot-topline"><span class="shot-dot"></span> OWNER · INVENTORY MANAGEMENT <span class="shot-tag">REAL PRODUCT SCREEN</span></div>
+            <div class="phone-stage"><img src="assets/screenshots/owner-home.webp" alt="Redacted genuine Ziflet Owner Home screenshot showing sync status, total beds, occupied and vacant counts, and an advertised bed card" loading="lazy"></div>
+            <figcaption><strong>Owner Home</strong><span>Occupancy metrics, sync state and advertised vacancies.</span></figcaption>
+          </figure>
+          <figure class="product-shot visitor-shot">
+            <div class="shot-topline"><span class="shot-dot"></span> VISITOR · DISCOVERY <span class="shot-tag">REAL PRODUCT SCREEN</span></div>
+            <div class="phone-stage"><img src="assets/screenshots/visitor-discovery.webp" alt="Redacted genuine Ziflet Visitor listing showing location/category controls, amenities and individual bed availability" loading="lazy"></div>
+            <figcaption><strong>Visitor discovery</strong><span>Location, category, vacancy legend and individual bed states.</span></figcaption>
+          </figure>
+        </div>
+        <div class="detail-link-row"><div><b>Explore a live PG detail page</b><p>The deployed page shows room-level and individual-bed availability.</p></div><a class="button button-dark" href="https://ziflet.com" target="_blank" rel="noopener noreferrer">Explore live product <span aria-hidden="true">↗</span></a></div>
+        <p class="privacy-note">The screenshots are genuine product captures with property-identifying text blurred. A specific third-party listing URL is intentionally not published here.</p>
+      </div>
+    </section>
+
+    <section class="section evidence-section" id="evidence">
+      <div class="page-width">
+        <div class="section-heading narrow-heading">
+          <p class="eyebrow"><span>06</span> EVIDENCE, NOT CLAIMS</p>
+          <h2>What is implemented.<br><em>What remains unknown.</em></h2>
+          <p class="section-intro">The case study separates implementation, automated tests, production verification and measurement. A successful test is evidence of a specific behaviour—not proof of every operating condition.</p>
+        </div>
+        <div class="test-summary">
+          <div class="test-total"><strong>104</strong><span>tests passed</span><small>Across three separate local suite executions</small></div>
+          <div class="test-breakdown">
+            <div class="test-row"><span>Core unit + integration</span><strong>72 / 72</strong><div class="bar"><i style="width:100%"></i></div></div>
+            <div class="test-row"><span>API client</span><strong>2 / 2</strong><div class="bar"><i style="width:100%"></i></div></div>
+            <div class="test-row"><span>Components</span><strong>30 / 30</strong><div class="bar"><i style="width:100%"></i></div></div>
+            <p class="test-footnote">Executed separately using <code>npm run test:core</code>, <code>npm run test:api-client</code> and <code>npm run test:components</code>.</p>
+          </div>
+        </div>
+        <div class="truth-grid">
+          <article class="truth-card implemented"><span class="truth-state">IMPLEMENTED</span><h3>Present in the system</h3><p>Bed-level model, vacancy ranking, bounded hydration, signed cursors, IndexedDB queue, frozen requests, mutation receipts and atomic writes.</p></article>
+          <article class="truth-card tested"><span class="truth-state">TESTED</span><h3>Specific behaviours exercised</h3><p>Inventory invariants, public read models, cursor behaviour, client replay simulation, concurrent duplicate mutation handling and selected UI workflows.</p></article>
+          <article class="truth-card live"><span class="truth-state">PRODUCTION VERIFIED</span><h3>Deployed early-stage MVP</h3><p>The public product is live. This establishes deployment, not high-volume capacity, adoption or production performance.</p></article>
+          <article class="truth-card measured"><span class="truth-state">NOT MEASURED</span><h3>Quantitative outcomes remain open</h3><p>No production p95/p99 latency, sustained throughput, percentage cost saving or reduction in vacancy duration is claimed.</p></article>
+        </div>
+        <div class="limitations-panel">
+          <div class="limitations-heading"><span class="status-dot"></span><b>Known validation gaps</b></div>
+          <ul>
+            <li>SQLite execution-plan selection has not been comprehensively verified.</li>
+            <li>Remote D1 latency, contention and query costs need representative workload tests.</li>
+            <li>Production post-commit response-loss recovery and comprehensive multi-tab browser behaviour need further validation.</li>
+            <li>Market adoption and business impact are still hypotheses. At the last confirmed checkpoint, one PG owner was listed; reconfirm before publication or omit.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section market-sources-section" id="market-sources">
+      <div class="page-width source-layout">
+        <div><p class="eyebrow"><span>07</span> MARKET CONTEXT</p><h2>Similar capabilities already exist.<br><em>That shaped the scope.</em></h2><p class="section-intro">The comparison uses vendor-published product information reviewed on 20 December 2026. These descriptions are not independent technical audits and do not establish that a capability is absent from another product.</p></div>
+        <div class="source-list">
+          <a href="https://www.magicbricks.com/pg-in-bangalore-pppfr" target="_blank" rel="noopener noreferrer"><span>GENERAL PROPERTY DISCOVERY</span><b>Magicbricks ↗</b></a>
+          <a href="https://www.hipg.in/product/property-room-management" target="_blank" rel="noopener noreferrer"><span>PG OPERATIONS + DISCOVERY</span><b>HiPG ↗</b></a>
+          <a href="https://speedrooms.in/list-your-property" target="_blank" rel="noopener noreferrer"><span>BED-LEVEL LISTING + ENQUIRIES</span><b>Speedrooms ↗</b></a>
+          <a href="https://www.roomxplore.com/how-it-works" target="_blank" rel="noopener noreferrer"><span>DISCOVERY + OPERATIONAL SOFTWARE</span><b>roomXplore ↗</b></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-section">
+      <div class="page-width closing-inner">
+        <p class="eyebrow light"><span>08</span> ENGINEERING REFLECTION</p>
+        <h2>Performance is a product feature.<br>Cost is an architectural decision.<br><em>Reliability is a correctness requirement.</em></h2>
+        <p>Build the smallest practical system that solves the real problem, but never compromise correctness just to make the system appear simpler.</p>
+        <div class="closing-actions"><a class="button button-light" href="https://ziflet.com" target="_blank" rel="noopener noreferrer">Explore Ziflet <span aria-hidden="true">↗</span></a><a href="#top" class="text-link light-link">Back to top ↑</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-width footer-inner">
+      <a class="footer-brand" href="#top" aria-label="Ziflet case study home">
+        <img class="footer-logo" src="assets/ziflet-logo-white.svg" alt="Ziflet" width="88" height="21">
+      </a>
+      <p>Product and engineering case study · Early-stage live MVP</p>
+      <a href="https://ziflet.com" target="_blank" rel="noopener noreferrer">ziflet.com ↗</a>
+    </div>
+    <div class="page-width footer-legal">This page documents selected engineering decisions and evidence. It does not publish the private application source code or claim measured performance outcomes that have not been established.</div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
